@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex, nofollow">
+<title>SR01960734 Spring/Summer 2028 Open Day Meta — review</title>
+<style>
+:root{--bg:#f4f4f6;--card:#fff;--ink:#1b1b22;--mute:#6b6b78;--line:#dcdce3;--ok:#1f8a4c;--fix:#c2410c;--accent:#7a1f6e}
+@media (prefers-color-scheme:dark){:root{--bg:#141418;--card:#1e1e24;--ink:#ececf1;--mute:#9a9aa8;--line:#33333c;--ok:#3fbf75;--fix:#f08a4b;--accent:#e07ad0;color-scheme:dark}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 -apple-system,"Segoe UI",system-ui,sans-serif}
+[hidden]{display:none!important}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 16px}
+h1{font-size:17px;margin:0 0 8px}.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+button,select{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:6px 10px;cursor:pointer}
+button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+button.go{background:var(--ok);border-color:var(--ok);color:#fff}
+#send{font-weight:600}
+.stats{color:var(--mute);font-size:13px;margin-top:4px}
+.hint{margin:8px 0 0;font-size:13px;max-width:80ch}
+main{padding:16px;display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,var(--col,340px)),1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.card.ok{border-color:var(--ok)}.card.fix{border-color:var(--fix)}
+.img{position:relative;min-width:0;display:flex;justify-content:center;align-items:center;background:repeating-conic-gradient(#0000 0 25%,#8881 0 50%) 0 0/16px 16px;border-radius:6px;padding:6px;cursor:zoom-in}
+.img img{width:var(--w);aspect-ratio:var(--ar);max-width:100%;min-width:0;height:auto;max-height:70vh;display:block;object-fit:contain}
+.replay{position:absolute;right:6px;bottom:6px;font-size:12px;padding:4px 8px;border-radius:99px;background:rgba(0,0,0,.65);border:0;color:#fff;cursor:pointer}
+.meta{font-size:12px;color:var(--mute);word-break:break-word}.meta b{color:var(--ink);font-size:14px}
+.marks{display:flex;gap:6px}.marks button{flex:1}
+.marks .okb.on{background:var(--ok);border-color:var(--ok)}.marks .fixb.on{background:var(--fix);border-color:var(--fix)}
+textarea{font:inherit;width:100%;min-height:54px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);padding:6px;display:none}
+.card.fix textarea,.card textarea.has{display:block}
+#lb{position:fixed;inset:0;background:#000d;display:none;align-items:center;justify-content:center;z-index:9;cursor:zoom-out;overflow:auto;padding:16px}
+#lb img{max-width:96vw;max-height:90vh}
+#lb.full{align-items:flex-start;justify-content:flex-start}#lb.full img{max-width:none;max-height:none;cursor:zoom-out}
+#lb .cap{position:fixed;bottom:10px;left:0;right:0;text-align:center;color:#fff;font-size:13px}
+.box{position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;z-index:10;padding:16px}
+.box .sheet{background:var(--card);border-radius:12px;padding:20px;width:min(420px,100%);display:grid;gap:12px}
+#copybox .sheet{width:min(640px,100%)}
+#copybox textarea{display:block;min-height:240px;font:13px/1.4 ui-monospace,Menlo,Consolas,monospace}
+.box h2{font-size:17px;margin:0}#sendsum{margin:0}
+.box label{display:grid;gap:4px;font-size:13px;color:var(--mute)}
+.box input{font:inherit;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);padding:8px}
+#sendmsg{font-size:13px;margin:0}#sendmsg:empty{display:none}#sendmsg.err{color:var(--fix)}#sendmsg.ok{color:var(--ok);font-weight:600}
+.empty{color:var(--mute);padding:40px;text-align:center;grid-column:1/-1}
+</style></head><body>
+<header><h1>SR01960734 Spring/Summer 2028 Open Day Meta</h1>
+<div class="row" id="groups"></div>
+<div class="row" style="margin-top:6px">
+<select id="show" aria-label="Show"><option value="all">All</option><option value="todo">Not reviewed</option><option value="fix">Amends</option><option value="ok">OK</option></select>
+<button id="bulk" type="button" hidden></button>
+<button id="replayall" type="button" hidden>↻ Replay all</button>
+<button id="send" class="go" type="button" hidden>Submit review</button>
+<button id="copy" type="button">Copy notes</button><button id="clear" type="button">Clear marks</button></div>
+<p class="hint" id="hint"></p>
+<div class="stats" id="stats"></div></header>
+<main id="grid"></main>
+<div id="lb"><img alt=""><div class="cap"></div></div>
+<div id="copybox" class="box"><div class="sheet"><b>Copy these notes and paste them into an email or your Hornbill reply</b><textarea id="copytext" readonly></textarea>
+<div class="row"><button id="copyclose" type="button">Done</button></div></div></div>
+<div id="sendbox" class="box" role="dialog" aria-labelledby="sendtitle"><div class="sheet"><h2 id="sendtitle">Submit your review</h2>
+<p id="sendsum"></p>
+<label id="snamel">Your name<input id="sname" autocomplete="name"></label>
+<p id="sendmsg" role="status"></p>
+<div class="row"><button id="sendgo" class="go" type="button">Submit</button><button id="sendclose" type="button">Cancel</button></div></div></div>
+<script>
+// Data written by build_review.py
+const ITEMS = [{"id": "01-Clearing-6697/A1-Swoosh-1200x1200.jpg", "label": "A1 Swoosh 1200x1200", "group": "01 Clearing 6697", "w": 1200, "h": 1200, "anim": false, "src": "files/01-Clearing-6697/A1-Swoosh-1200x1200.jpg"}, {"id": "01-Clearing-6697/A2-Swoosh-1200x1350.jpg", "label": "A2 Swoosh 1200x1350", "group": "01 Clearing 6697", "w": 1200, "h": 1350, "anim": false, "src": "files/01-Clearing-6697/A2-Swoosh-1200x1350.jpg"}, {"id": "01-Clearing-6697/B1-Spinnaker-1200x1200.jpg", "label": "B1 Spinnaker 1200x1200", "group": "01 Clearing 6697", "w": 1200, "h": 1200, "anim": false, "src": "files/01-Clearing-6697/B1-Spinnaker-1200x1200.jpg"}, {"id": "01-Clearing-6697/B2-Spinnaker-1200x1350.jpg", "label": "B2 Spinnaker 1200x1350", "group": "01 Clearing 6697", "w": 1200, "h": 1350, "anim": false, "src": "files/01-Clearing-6697/B2-Spinnaker-1200x1350.jpg"}, {"id": "01-Clearing-6697/C1-Guildhall-1200x1200.jpg", "label": "C1 Guildhall 1200x1200", "group": "01 Clearing 6697", "w": 1200, "h": 1200, "anim": false, "src": "files/01-Clearing-6697/C1-Guildhall-1200x1200.jpg"}, {"id": "01-Clearing-6697/C2-Guildhall-1200x1350.jpg", "label": "C2 Guildhall 1200x1350", "group": "01 Clearing 6697", "w": 1200, "h": 1350, "anim": false, "src": "files/01-Clearing-6697/C2-Guildhall-1200x1350.jpg"}, {"id": "02-Ambassadors-1380/A1-Swoosh-1200x1200.jpg", "label": "A1 Swoosh 1200x1200", "group": "02 Ambassadors 1380", "w": 1200, "h": 1200, "anim": false, "src": "files/02-Ambassadors-1380/A1-Swoosh-1200x1200.jpg"}, {"id": "02-Ambassadors-1380/A2-Swoosh-1200x1350.jpg", "label": "A2 Swoosh 1200x1350", "group": "02 Ambassadors 1380", "w": 1200, "h": 1350, "anim": false, "src": "files/02-Ambassadors-1380/A2-Swoosh-1200x1350.jpg"}, {"id": "02-Ambassadors-1380/B1-Spinnaker-1200x1200.jpg", "label": "B1 Spinnaker 1200x1200", "group": "02 Ambassadors 1380", "w": 1200, "h": 1200, "anim": false, "src": "files/02-Ambassadors-1380/B1-Spinnaker-1200x1200.jpg"}, {"id": "02-Ambassadors-1380/B2-Spinnaker-1200x1350.jpg", "label": "B2 Spinnaker 1200x1350", "group": "02 Ambassadors 1380", "w": 1200, "h": 1350, "anim": false, "src": "files/02-Ambassadors-1380/B2-Spinnaker-1200x1350.jpg"}, {"id": "02-Ambassadors-1380/C1-Guildhall-1200x1200.jpg", "label": "C1 Guildhall 1200x1200", "group": "02 Ambassadors 1380", "w": 1200, "h": 1200, "anim": false, "src": "files/02-Ambassadors-1380/C1-Guildhall-1200x1200.jpg"}, {"id": "02-Ambassadors-1380/C2-Guildhall-1200x1350.jpg", "label": "C2 Guildhall 1200x1350", "group": "02 Ambassadors 1380", "w": 1200, "h": 1350, "anim": false, "src": "files/02-Ambassadors-1380/C2-Guildhall-1200x1350.jpg"}, {"id": "03-DJI-0796-Spinnaker-Night/A1-Swoosh-1200x1200.jpg", "label": "A1 Swoosh 1200x1200", "group": "03 DJI 0796 Spinnaker Night", "w": 1200, "h": 1200, "anim": false, "src": "files/03-DJI-0796-Spinnaker-Night/A1-Swoosh-1200x1200.jpg"}, {"id": "03-DJI-0796-Spinnaker-Night/A2-Swoosh-1200x1350.jpg", "label": "A2 Swoosh 1200x1350", "group": "03 DJI 0796 Spinnaker Night", "w": 1200, "h": 1350, "anim": false, "src": "files/03-DJI-0796-Spinnaker-Night/A2-Swoosh-1200x1350.jpg"}, {"id": "04-Gunwharf-Quays-8205-Spinnaker-Day/A1-Swoosh-1200x1200.jpg", "label": "A1 Swoosh 1200x1200", "group": "04 Gunwharf Quays 8205 Spinnaker Day", "w": 1200, "h": 1200, "anim": false, "src": "files/04-Gunwharf-Quays-8205-Spinnaker-Day/A1-Swoosh-1200x1200.jpg"}, {"id": "04-Gunwharf-Quays-8205-Spinnaker-Day/A2-Swoosh-1200x1350.jpg", "label": "A2 Swoosh 1200x1350", "group": "04 Gunwharf Quays 8205 Spinnaker Day", "w": 1200, "h": 1350, "anim": false, "src": "files/04-Gunwharf-Quays-8205-Spinnaker-Day/A2-Swoosh-1200x1350.jpg"}, {"id": "05-CCIXR-115/A1-Swoosh-1200x1200.jpg", "label": "A1 Swoosh 1200x1200", "group": "05 CCIXR 115", "w": 1200, "h": 1200, "anim": false, "src": "files/05-CCIXR-115/A1-Swoosh-1200x1200.jpg"}, {"id": "05-CCIXR-115/A2-Swoosh-1200x1350.jpg", "label": "A2 Swoosh 1200x1350", "group": "05 CCIXR 115", "w": 1200, "h": 1350, "anim": false, "src": "files/05-CCIXR-115/A2-Swoosh-1200x1350.jpg"}, {"id": "05-CCIXR-115/B1-Spinnaker-1200x1200.jpg", "label": "B1 Spinnaker 1200x1200", "group": "05 CCIXR 115", "w": 1200, "h": 1200, "anim": false, "src": "files/05-CCIXR-115/B1-Spinnaker-1200x1200.jpg"}, {"id": "05-CCIXR-115/B2-Spinnaker-1200x1350.jpg", "label": "B2 Spinnaker 1200x1350", "group": "05 CCIXR 115", "w": 1200, "h": 1350, "anim": false, "src": "files/05-CCIXR-115/B2-Spinnaker-1200x1350.jpg"}, {"id": "05-CCIXR-115/C1-Guildhall-1200x1200.jpg", "label": "C1 Guildhall 1200x1200", "group": "05 CCIXR 115", "w": 1200, "h": 1200, "anim": false, "src": "files/05-CCIXR-115/C1-Guildhall-1200x1200.jpg"}, {"id": "05-CCIXR-115/C2-Guildhall-1200x1350.jpg", "label": "C2 Guildhall 1200x1350", "group": "05 CCIXR 115", "w": 1200, "h": 1350, "anim": false, "src": "files/05-CCIXR-115/C2-Guildhall-1200x1350.jpg"}, {"id": "06-Clearing-093/A1-Swoosh-1200x1200.jpg", "label": "A1 Swoosh 1200x1200", "group": "06 Clearing 093", "w": 1200, "h": 1200, "anim": false, "src": "files/06-Clearing-093/A1-Swoosh-1200x1200.jpg"}, {"id": "06-Clearing-093/A2-Swoosh-1200x1350.jpg", "label": "A2 Swoosh 1200x1350", "group": "06 Clearing 093", "w": 1200, "h": 1350, "anim": false, "src": "files/06-Clearing-093/A2-Swoosh-1200x1350.jpg"}, {"id": "07-Clearing-222/A1-Swoosh-1200x1200.jpg", "label": "A1 Swoosh 1200x1200", "group": "07 Clearing 222", "w": 1200, "h": 1200, "anim": false, "src": "files/07-Clearing-222/A1-Swoosh-1200x1200.jpg"}, {"id": "07-Clearing-222/A2-Swoosh-1200x1350.jpg", "label": "A2 Swoosh 1200x1350", "group": "07 Clearing 222", "w": 1200, "h": 1350, "anim": false, "src": "files/07-Clearing-222/A2-Swoosh-1200x1350.jpg"}, {"id": "08-Marketing-098/A1-Swoosh-1200x1200.jpg", "label": "A1 Swoosh 1200x1200", "group": "08 Marketing 098", "w": 1200, "h": 1200, "anim": false, "src": "files/08-Marketing-098/A1-Swoosh-1200x1200.jpg"}, {"id": "08-Marketing-098/A2-Swoosh-1200x1350.jpg", "label": "A2 Swoosh 1200x1350", "group": "08 Marketing 098", "w": 1200, "h": 1350, "anim": false, "src": "files/08-Marketing-098/A2-Swoosh-1200x1350.jpg"}, {"id": "08-Marketing-098/B1-Spinnaker-1200x1200.jpg", "label": "B1 Spinnaker 1200x1200", "group": "08 Marketing 098", "w": 1200, "h": 1200, "anim": false, "src": "files/08-Marketing-098/B1-Spinnaker-1200x1200.jpg"}, {"id": "08-Marketing-098/B2-Spinnaker-1200x1350.jpg", "label": "B2 Spinnaker 1200x1350", "group": "08 Marketing 098", "w": 1200, "h": 1350, "anim": false, "src": "files/08-Marketing-098/B2-Spinnaker-1200x1350.jpg"}, {"id": "08-Marketing-098/C1-Guildhall-1200x1200.jpg", "label": "C1 Guildhall 1200x1200", "group": "08 Marketing 098", "w": 1200, "h": 1200, "anim": false, "src": "files/08-Marketing-098/C1-Guildhall-1200x1200.jpg"}, {"id": "08-Marketing-098/C2-Guildhall-1200x1350.jpg", "label": "C2 Guildhall 1200x1350", "group": "08 Marketing 098", "w": 1200, "h": 1350, "anim": false, "src": "files/08-Marketing-098/C2-Guildhall-1200x1350.jpg"}, {"id": "09-Open-Day-074/A1-Swoosh-1200x1200.jpg", "label": "A1 Swoosh 1200x1200", "group": "09 Open Day 074", "w": 1200, "h": 1200, "anim": false, "src": "files/09-Open-Day-074/A1-Swoosh-1200x1200.jpg"}, {"id": "09-Open-Day-074/A2-Swoosh-1200x1350.jpg", "label": "A2 Swoosh 1200x1350", "group": "09 Open Day 074", "w": 1200, "h": 1350, "anim": false, "src": "files/09-Open-Day-074/A2-Swoosh-1200x1350.jpg"}, {"id": "09-Open-Day-074/B1-Spinnaker-1200x1200.jpg", "label": "B1 Spinnaker 1200x1200", "group": "09 Open Day 074", "w": 1200, "h": 1200, "anim": false, "src": "files/09-Open-Day-074/B1-Spinnaker-1200x1200.jpg"}, {"id": "09-Open-Day-074/B2-Spinnaker-1200x1350.jpg", "label": "B2 Spinnaker 1200x1350", "group": "09 Open Day 074", "w": 1200, "h": 1350, "anim": false, "src": "files/09-Open-Day-074/B2-Spinnaker-1200x1350.jpg"}, {"id": "09-Open-Day-074/C1-Guildhall-1200x1200.jpg", "label": "C1 Guildhall 1200x1200", "group": "09 Open Day 074", "w": 1200, "h": 1200, "anim": false, "src": "files/09-Open-Day-074/C1-Guildhall-1200x1200.jpg"}, {"id": "09-Open-Day-074/C2-Guildhall-1200x1350.jpg", "label": "C2 Guildhall 1200x1350", "group": "09 Open Day 074", "w": 1200, "h": 1350, "anim": false, "src": "files/09-Open-Day-074/C2-Guildhall-1200x1350.jpg"}, {"id": "10-Portraits-035/A1-Swoosh-1200x1200.jpg", "label": "A1 Swoosh 1200x1200", "group": "10 Portraits 035", "w": 1200, "h": 1200, "anim": false, "src": "files/10-Portraits-035/A1-Swoosh-1200x1200.jpg"}, {"id": "10-Portraits-035/A2-Swoosh-1200x1350.jpg", "label": "A2 Swoosh 1200x1350", "group": "10 Portraits 035", "w": 1200, "h": 1350, "anim": false, "src": "files/10-Portraits-035/A2-Swoosh-1200x1350.jpg"}, {"id": "10-Portraits-035/B1-Spinnaker-1200x1200.jpg", "label": "B1 Spinnaker 1200x1200", "group": "10 Portraits 035", "w": 1200, "h": 1200, "anim": false, "src": "files/10-Portraits-035/B1-Spinnaker-1200x1200.jpg"}, {"id": "10-Portraits-035/B2-Spinnaker-1200x1350.jpg", "label": "B2 Spinnaker 1200x1350", "group": "10 Portraits 035", "w": 1200, "h": 1350, "anim": false, "src": "files/10-Portraits-035/B2-Spinnaker-1200x1350.jpg"}, {"id": "10-Portraits-035/C1-Guildhall-1200x1200.jpg", "label": "C1 Guildhall 1200x1200", "group": "10 Portraits 035", "w": 1200, "h": 1200, "anim": false, "src": "files/10-Portraits-035/C1-Guildhall-1200x1200.jpg"}, {"id": "10-Portraits-035/C2-Guildhall-1200x1350.jpg", "label": "C2 Guildhall 1200x1350", "group": "10 Portraits 035", "w": 1200, "h": 1350, "anim": false, "src": "files/10-Portraits-035/C2-Guildhall-1200x1350.jpg"}, {"id": "11-Portraits-039/A1-Swoosh-1200x1200.jpg", "label": "A1 Swoosh 1200x1200", "group": "11 Portraits 039", "w": 1200, "h": 1200, "anim": false, "src": "files/11-Portraits-039/A1-Swoosh-1200x1200.jpg"}, {"id": "11-Portraits-039/A2-Swoosh-1200x1350.jpg", "label": "A2 Swoosh 1200x1350", "group": "11 Portraits 039", "w": 1200, "h": 1350, "anim": false, "src": "files/11-Portraits-039/A2-Swoosh-1200x1350.jpg"}, {"id": "11-Portraits-039/B1-Spinnaker-1200x1200.jpg", "label": "B1 Spinnaker 1200x1200", "group": "11 Portraits 039", "w": 1200, "h": 1200, "anim": false, "src": "files/11-Portraits-039/B1-Spinnaker-1200x1200.jpg"}, {"id": "11-Portraits-039/B2-Spinnaker-1200x1350.jpg", "label": "B2 Spinnaker 1200x1350", "group": "11 Portraits 039", "w": 1200, "h": 1350, "anim": false, "src": "files/11-Portraits-039/B2-Spinnaker-1200x1350.jpg"}, {"id": "11-Portraits-039/C1-Guildhall-1200x1200.jpg", "label": "C1 Guildhall 1200x1200", "group": "11 Portraits 039", "w": 1200, "h": 1200, "anim": false, "src": "files/11-Portraits-039/C1-Guildhall-1200x1200.jpg"}, {"id": "11-Portraits-039/C2-Guildhall-1200x1350.jpg", "label": "C2 Guildhall 1200x1350", "group": "11 Portraits 039", "w": 1200, "h": 1350, "anim": false, "src": "files/11-Portraits-039/C2-Guildhall-1200x1350.jpg"}, {"id": "12-Portraits-081/A1-Swoosh-1200x1200.jpg", "label": "A1 Swoosh 1200x1200", "group": "12 Portraits 081", "w": 1200, "h": 1200, "anim": false, "src": "files/12-Portraits-081/A1-Swoosh-1200x1200.jpg"}, {"id": "12-Portraits-081/A2-Swoosh-1200x1350.jpg", "label": "A2 Swoosh 1200x1350", "group": "12 Portraits 081", "w": 1200, "h": 1350, "anim": false, "src": "files/12-Portraits-081/A2-Swoosh-1200x1350.jpg"}, {"id": "12-Portraits-081/B1-Spinnaker-1200x1200.jpg", "label": "B1 Spinnaker 1200x1200", "group": "12 Portraits 081", "w": 1200, "h": 1200, "anim": false, "src": "files/12-Portraits-081/B1-Spinnaker-1200x1200.jpg"}, {"id": "12-Portraits-081/B2-Spinnaker-1200x1350.jpg", "label": "B2 Spinnaker 1200x1350", "group": "12 Portraits 081", "w": 1200, "h": 1350, "anim": false, "src": "files/12-Portraits-081/B2-Spinnaker-1200x1350.jpg"}, {"id": "12-Portraits-081/C1-Guildhall-1200x1200.jpg", "label": "C1 Guildhall 1200x1200", "group": "12 Portraits 081", "w": 1200, "h": 1200, "anim": false, "src": "files/12-Portraits-081/C1-Guildhall-1200x1200.jpg"}, {"id": "12-Portraits-081/C2-Guildhall-1200x1350.jpg", "label": "C2 Guildhall 1200x1350", "group": "12 Portraits 081", "w": 1200, "h": 1350, "anim": false, "src": "files/12-Portraits-081/C2-Guildhall-1200x1350.jpg"}, {"id": "13-Portraits-236/A1-Swoosh-1200x1200.jpg", "label": "A1 Swoosh 1200x1200", "group": "13 Portraits 236", "w": 1200, "h": 1200, "anim": false, "src": "files/13-Portraits-236/A1-Swoosh-1200x1200.jpg"}, {"id": "13-Portraits-236/A2-Swoosh-1200x1350.jpg", "label": "A2 Swoosh 1200x1350", "group": "13 Portraits 236", "w": 1200, "h": 1350, "anim": false, "src": "files/13-Portraits-236/A2-Swoosh-1200x1350.jpg"}, {"id": "13-Portraits-236/B1-Spinnaker-1200x1200.jpg", "label": "B1 Spinnaker 1200x1200", "group": "13 Portraits 236", "w": 1200, "h": 1200, "anim": false, "src": "files/13-Portraits-236/B1-Spinnaker-1200x1200.jpg"}, {"id": "13-Portraits-236/B2-Spinnaker-1200x1350.jpg", "label": "B2 Spinnaker 1200x1350", "group": "13 Portraits 236", "w": 1200, "h": 1350, "anim": false, "src": "files/13-Portraits-236/B2-Spinnaker-1200x1350.jpg"}, {"id": "13-Portraits-236/C1-Guildhall-1200x1200.jpg", "label": "C1 Guildhall 1200x1200", "group": "13 Portraits 236", "w": 1200, "h": 1200, "anim": false, "src": "files/13-Portraits-236/C1-Guildhall-1200x1200.jpg"}, {"id": "13-Portraits-236/C2-Guildhall-1200x1350.jpg", "label": "C2 Guildhall 1200x1350", "group": "13 Portraits 236", "w": 1200, "h": 1350, "anim": false, "src": "files/13-Portraits-236/C2-Guildhall-1200x1350.jpg"}, {"id": "14-TATI-121/A1-Swoosh-1200x1200.jpg", "label": "A1 Swoosh 1200x1200", "group": "14 TATI 121", "w": 1200, "h": 1200, "anim": false, "src": "files/14-TATI-121/A1-Swoosh-1200x1200.jpg"}, {"id": "14-TATI-121/A2-Swoosh-1200x1350.jpg", "label": "A2 Swoosh 1200x1350", "group": "14 TATI 121", "w": 1200, "h": 1350, "anim": false, "src": "files/14-TATI-121/A2-Swoosh-1200x1350.jpg"}, {"id": "14-TATI-121/B1-Spinnaker-1200x1200.jpg", "label": "B1 Spinnaker 1200x1200", "group": "14 TATI 121", "w": 1200, "h": 1200, "anim": false, "src": "files/14-TATI-121/B1-Spinnaker-1200x1200.jpg"}, {"id": "14-TATI-121/B2-Spinnaker-1200x1350.jpg", "label": "B2 Spinnaker 1200x1350", "group": "14 TATI 121", "w": 1200, "h": 1350, "anim": false, "src": "files/14-TATI-121/B2-Spinnaker-1200x1350.jpg"}, {"id": "14-TATI-121/C1-Guildhall-1200x1200.jpg", "label": "C1 Guildhall 1200x1200", "group": "14 TATI 121", "w": 1200, "h": 1200, "anim": false, "src": "files/14-TATI-121/C1-Guildhall-1200x1200.jpg"}, {"id": "14-TATI-121/C2-Guildhall-1200x1350.jpg", "label": "C2 Guildhall 1200x1350", "group": "14 TATI 121", "w": 1200, "h": 1350, "anim": false, "src": "files/14-TATI-121/C2-Guildhall-1200x1350.jpg"}, {"id": "15-Open-Day-13/A1-Swoosh-1200x1200.jpg", "label": "A1 Swoosh 1200x1200", "group": "15 Open Day 13", "w": 1200, "h": 1200, "anim": false, "src": "files/15-Open-Day-13/A1-Swoosh-1200x1200.jpg"}, {"id": "15-Open-Day-13/A2-Swoosh-1200x1350.jpg", "label": "A2 Swoosh 1200x1350", "group": "15 Open Day 13", "w": 1200, "h": 1350, "anim": false, "src": "files/15-Open-Day-13/A2-Swoosh-1200x1350.jpg"}, {"id": "15-Open-Day-13/B1-Spinnaker-1200x1200.jpg", "label": "B1 Spinnaker 1200x1200", "group": "15 Open Day 13", "w": 1200, "h": 1200, "anim": false, "src": "files/15-Open-Day-13/B1-Spinnaker-1200x1200.jpg"}, {"id": "15-Open-Day-13/B2-Spinnaker-1200x1350.jpg", "label": "B2 Spinnaker 1200x1350", "group": "15 Open Day 13", "w": 1200, "h": 1350, "anim": false, "src": "files/15-Open-Day-13/B2-Spinnaker-1200x1350.jpg"}, {"id": "15-Open-Day-13/C1-Guildhall-1200x1200.jpg", "label": "C1 Guildhall 1200x1200", "group": "15 Open Day 13", "w": 1200, "h": 1200, "anim": false, "src": "files/15-Open-Day-13/C1-Guildhall-1200x1200.jpg"}, {"id": "15-Open-Day-13/C2-Guildhall-1200x1350.jpg", "label": "C2 Guildhall 1200x1350", "group": "15 Open Day 13", "w": 1200, "h": 1350, "anim": false, "src": "files/15-Open-Day-13/C2-Guildhall-1200x1350.jpg"}, {"id": "16-Open-Day-8354/A1-Swoosh-1200x1200.jpg", "label": "A1 Swoosh 1200x1200", "group": "16 Open Day 8354", "w": 1200, "h": 1200, "anim": false, "src": "files/16-Open-Day-8354/A1-Swoosh-1200x1200.jpg"}, {"id": "16-Open-Day-8354/A2-Swoosh-1200x1350.jpg", "label": "A2 Swoosh 1200x1350", "group": "16 Open Day 8354", "w": 1200, "h": 1350, "anim": false, "src": "files/16-Open-Day-8354/A2-Swoosh-1200x1350.jpg"}, {"id": "16-Open-Day-8354/B1-Spinnaker-1200x1200.jpg", "label": "B1 Spinnaker 1200x1200", "group": "16 Open Day 8354", "w": 1200, "h": 1200, "anim": false, "src": "files/16-Open-Day-8354/B1-Spinnaker-1200x1200.jpg"}, {"id": "16-Open-Day-8354/B2-Spinnaker-1200x1350.jpg", "label": "B2 Spinnaker 1200x1350", "group": "16 Open Day 8354", "w": 1200, "h": 1350, "anim": false, "src": "files/16-Open-Day-8354/B2-Spinnaker-1200x1350.jpg"}, {"id": "16-Open-Day-8354/C1-Guildhall-1200x1200.jpg", "label": "C1 Guildhall 1200x1200", "group": "16 Open Day 8354", "w": 1200, "h": 1200, "anim": false, "src": "files/16-Open-Day-8354/C1-Guildhall-1200x1200.jpg"}, {"id": "16-Open-Day-8354/C2-Guildhall-1200x1350.jpg", "label": "C2 Guildhall 1200x1350", "group": "16 Open Day 8354", "w": 1200, "h": 1350, "anim": false, "src": "files/16-Open-Day-8354/C2-Guildhall-1200x1350.jpg"}, {"id": "17-UP423-359/A1-Swoosh-1200x1200.jpg", "label": "A1 Swoosh 1200x1200", "group": "17 UP423 359", "w": 1200, "h": 1200, "anim": false, "src": "files/17-UP423-359/A1-Swoosh-1200x1200.jpg"}, {"id": "17-UP423-359/A2-Swoosh-1200x1350.jpg", "label": "A2 Swoosh 1200x1350", "group": "17 UP423 359", "w": 1200, "h": 1350, "anim": false, "src": "files/17-UP423-359/A2-Swoosh-1200x1350.jpg"}, {"id": "17-UP423-359/B1-Spinnaker-1200x1200.jpg", "label": "B1 Spinnaker 1200x1200", "group": "17 UP423 359", "w": 1200, "h": 1200, "anim": false, "src": "files/17-UP423-359/B1-Spinnaker-1200x1200.jpg"}, {"id": "17-UP423-359/B2-Spinnaker-1200x1350.jpg", "label": "B2 Spinnaker 1200x1350", "group": "17 UP423 359", "w": 1200, "h": 1350, "anim": false, "src": "files/17-UP423-359/B2-Spinnaker-1200x1350.jpg"}, {"id": "17-UP423-359/C1-Guildhall-1200x1200.jpg", "label": "C1 Guildhall 1200x1200", "group": "17 UP423 359", "w": 1200, "h": 1200, "anim": false, "src": "files/17-UP423-359/C1-Guildhall-1200x1200.jpg"}, {"id": "17-UP423-359/C2-Guildhall-1200x1350.jpg", "label": "C2 Guildhall 1200x1350", "group": "17 UP423 359", "w": 1200, "h": 1350, "anim": false, "src": "files/17-UP423-359/C2-Guildhall-1200x1350.jpg"}, {"id": "18-Open-Day-Tours-0890/A1-Swoosh-1200x1200.jpg", "label": "A1 Swoosh 1200x1200", "group": "18 Open Day Tours 0890", "w": 1200, "h": 1200, "anim": false, "src": "files/18-Open-Day-Tours-0890/A1-Swoosh-1200x1200.jpg"}, {"id": "18-Open-Day-Tours-0890/A2-Swoosh-1200x1350.jpg", "label": "A2 Swoosh 1200x1350", "group": "18 Open Day Tours 0890", "w": 1200, "h": 1350, "anim": false, "src": "files/18-Open-Day-Tours-0890/A2-Swoosh-1200x1350.jpg"}, {"id": "19-Open-Day-Tours-151/A1-Swoosh-1200x1200.jpg", "label": "A1 Swoosh 1200x1200", "group": "19 Open Day Tours 151", "w": 1200, "h": 1200, "anim": false, "src": "files/19-Open-Day-Tours-151/A1-Swoosh-1200x1200.jpg"}, {"id": "19-Open-Day-Tours-151/A2-Swoosh-1200x1350.jpg", "label": "A2 Swoosh 1200x1350", "group": "19 Open Day Tours 151", "w": 1200, "h": 1350, "anim": false, "src": "files/19-Open-Day-Tours-151/A2-Swoosh-1200x1350.jpg"}, {"id": "20-Open-Day-Lab-8720/A1-Swoosh-1200x1200.jpg", "label": "A1 Swoosh 1200x1200", "group": "20 Open Day Lab 8720", "w": 1200, "h": 1200, "anim": false, "src": "files/20-Open-Day-Lab-8720/A1-Swoosh-1200x1200.jpg"}, {"id": "20-Open-Day-Lab-8720/A2-Swoosh-1200x1350.jpg", "label": "A2 Swoosh 1200x1350", "group": "20 Open Day Lab 8720", "w": 1200, "h": 1350, "anim": false, "src": "files/20-Open-Day-Lab-8720/A2-Swoosh-1200x1350.jpg"}, {"id": "21-Open-Day-Students-7392/A1-Swoosh-1200x1200.jpg", "label": "A1 Swoosh 1200x1200", "group": "21 Open Day Students 7392", "w": 1200, "h": 1200, "anim": false, "src": "files/21-Open-Day-Students-7392/A1-Swoosh-1200x1200.jpg"}, {"id": "21-Open-Day-Students-7392/A2-Swoosh-1200x1350.jpg", "label": "A2 Swoosh 1200x1350", "group": "21 Open Day Students 7392", "w": 1200, "h": 1350, "anim": false, "src": "files/21-Open-Day-Students-7392/A2-Swoosh-1200x1350.jpg"}];   // [{id, src, label, group, w, h, anim}]
+const GROUPS = ["01 Clearing 6697", "02 Ambassadors 1380", "03 DJI 0796 Spinnaker Night", "04 Gunwharf Quays 8205 Spinnaker Day", "05 CCIXR 115", "06 Clearing 093", "07 Clearing 222", "08 Marketing 098", "09 Open Day 074", "10 Portraits 035", "11 Portraits 039", "12 Portraits 081", "13 Portraits 236", "14 TATI 121", "15 Open Day 13", "16 Open Day 8354", "17 UP423 359", "18 Open Day Tours 0890", "19 Open Day Tours 151", "20 Open Day Lab 8720", "21 Open Day Students 7392"]; // group names in order ("" when there is only one group)
+const NOUN = ["design", "designs"];     // ["design", "designs"]
+const SUBMIT = {"key": "197975d9-e38d-4474-ab35-97ac25c7a237", "to": "Ben"}; // {key, to} or null
+const KEY = "review-sr01960734-spring-summer-2028-open-day-meta";
+const $ = id => document.getElementById(id);
+const plural = n => n == 1 ? NOUN[0] : NOUN[1];
+let marks = {}; try { marks = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(marks)); } catch (e) {} };
+const byId = Object.fromEntries(ITEMS.map(g => [g.id, g]));
+let group = GROUPS.length > 1 ? GROUPS[0] : "";
+const grid = $("grid");
+const status = id => (marks[id] || {}).s || "";
+const name = g => (g.group && GROUPS.length > 1 ? g.group + " – " : "") + g.label;
+
+// Replaying a GIF: a fresh blob: URL makes the browser start the animation from frame 1
+const blobs = {}, urls = {};
+async function replay(img, g) {
+  try {
+    if (!blobs[g.id]) blobs[g.id] = await (await fetch(g.src)).blob();
+    const u = URL.createObjectURL(blobs[g.id]); if (urls[img.dataset.k]) URL.revokeObjectURL(urls[img.dataset.k]); urls[img.dataset.k] = u; img.src = u;
+  } catch (e) { img.src = ""; img.src = g.src; }
+}
+$("replayall").hidden = !ITEMS.some(g => g.anim);
+
+function groupButtons() {
+  const el = $("groups"); el.innerHTML = ""; if (GROUPS.length < 2) return;
+  [...GROUPS, "All"].forEach(s => {
+    const b = document.createElement("button"); b.type = "button";
+    const list = ITEMS.filter(g => s == "All" || g.group == s), ok = list.filter(g => status(g.id) == "ok").length;
+    b.textContent = `${s} (${ok}/${list.length})`;
+    b.className = (s == "All" ? "" : s) == group ? "on" : "";
+    b.onclick = () => { group = s == "All" ? "" : s; groupButtons(); render(); };
+    el.appendChild(b);
+  });
+}
+$("show").onchange = render;
+function visible() {
+  const show = $("show").value;
+  return ITEMS.filter(g => (!group || g.group == group) && (show == "all" || (show == "todo" ? !status(g.id) : status(g.id) == show)));
+}
+function render() {
+  const list = visible();
+  // column width: GIF banners at their real size, other artwork scaled to fit
+  const w = Math.max(0, ...list.map(g => g.anim ? g.w : Math.min(g.w, 440)));
+  document.documentElement.style.setProperty("--col", Math.min(Math.max(w + 22, 220), 1000) + "px");
+  grid.innerHTML = list.length ? "" : '<div class="empty">Nothing to show</div>';
+  list.forEach(g => {
+    const m = marks[g.id] || {};
+    const c = document.createElement("div"); c.className = "card " + (m.s || ""); c.dataset.f = g.id;
+    c.innerHTML = `<div class="img"><img loading="lazy" alt="" style="--w:${g.w}px;--ar:${g.w}/${g.h}">
+        <button class="replay" type="button" title="Play this GIF again" ${g.anim ? "" : "hidden"}>↻ Replay</button></div>
+      <div class="meta"><b></b><br><span></span></div>
+      <div class="marks"><button class="okb ${m.s == "ok" ? "on" : ""}" type="button">OK</button><button class="fixb ${m.s == "fix" ? "on" : ""}" type="button">Amends</button></div>
+      <textarea placeholder="What amends would you like?" class="${(m.n || "").trim() ? "has" : ""}"></textarea>`;
+    const img = c.querySelector("img"); img.src = g.src; img.dataset.k = "card-" + g.id;
+    c.querySelector(".meta b").textContent = g.label;
+    c.querySelector(".meta span").textContent = GROUPS.length > 1 ? g.group : "";
+    c.querySelector("textarea").value = m.n || "";
+    c.querySelector(".img").onclick = e => { if (!e.target.closest(".replay")) openLb(g); };
+    c.querySelector(".replay").onclick = () => replay(img, g);
+    const set = s => { const cur = marks[g.id] || {}; marks[g.id] = cur.s == s ? { n: cur.n } : { s, n: cur.n };
+      if (!marks[g.id].s && !(marks[g.id].n || "").trim()) delete marks[g.id]; save(); render(); groupButtons();
+      if (s == "fix" && status(g.id) == "fix") { const t = [...grid.querySelectorAll(".card")].find(x => x.dataset.f == g.id); if (t) t.querySelector("textarea").focus(); } };
+    c.querySelector(".okb").onclick = () => set("ok");
+    c.querySelector(".fixb").onclick = () => set("fix");
+    c.querySelector("textarea").oninput = e => { marks[g.id] = { s: (marks[g.id] || {}).s || "fix", n: e.target.value };
+      c.className = "card " + marks[g.id].s; c.querySelector(".fixb").classList.toggle("on", marks[g.id].s == "fix"); save(); stats(); };
+    grid.appendChild(c);
+  });
+  stats();
+}
+function stats() {
+  const all = ITEMS.filter(g => !group || g.group == group);
+  const ok = all.filter(g => status(g.id) == "ok").length, fix = all.filter(g => status(g.id) == "fix").length;
+  $("stats").textContent = `${all.length} ${plural(all.length)} · ${ok} OK · ${fix} with amends · ${all.length - ok - fix} not reviewed`;
+  renderBulk();
+}
+
+let armed = false;
+const targets = () => visible().filter(g => !status(g.id));
+function renderBulk() {
+  const b = $("bulk"), n = targets().length;
+  b.hidden = n == 0; b.className = armed ? "go" : "";
+  b.textContent = armed ? `Click again to mark ${n} OK` : `Mark ${n} unreviewed as OK`;
+}
+$("bulk").onclick = () => {
+  if (!armed) { armed = true; renderBulk(); setTimeout(() => { armed = false; renderBulk(); }, 4000); return; }
+  armed = false; targets().forEach(g => { marks[g.id] = { s: "ok", n: (marks[g.id] || {}).n }; }); save(); render(); groupButtons();
+};
+
+function openLb(g) {
+  const lb = $("lb"), img = lb.querySelector("img"); img.dataset.k = "lb";
+  img.src = g.src; if (g.anim) replay(img, g);
+  lb.classList.remove("full"); lb.style.display = "flex";
+  const cap = () => lb.querySelector(".cap").textContent = name(g) + (img.naturalWidth > img.clientWidth + 20 ? " · click the image to see it full size · click outside to close" : " · click to close");
+  img.complete ? cap() : img.onload = cap;
+}
+// first click on a big image shows it full size (for reading print proofs); next click closes
+$("lb").onclick = e => { const lb = e.currentTarget, img = lb.querySelector("img");
+  if (e.target == img && !lb.classList.contains("full") && img.naturalWidth > img.clientWidth + 20) { lb.classList.add("full"); lb.querySelector(".cap").textContent = "click to close"; return; }
+  lb.style.display = "none"; lb.classList.remove("full"); };
+
+function notesText() {
+  const ok = ITEMS.filter(g => status(g.id) == "ok"), fix = ITEMS.filter(g => status(g.id) == "fix");
+  const lines = [`SR01960734 Spring/Summer 2028 Open Day Meta: ${ok.length} of ${ITEMS.length} OK, ${fix.length} with amends, ${ITEMS.length - ok.length - fix.length} not reviewed`];
+  const note = g => ((marks[g.id] || {}).n || "").trim().replace(/\s*\n\s*/g, " / ");
+  if (fix.length) { lines.push("", "AMENDS"); fix.forEach(g => lines.push(`${name(g)}: ${note(g) || "(no note)"}`)); }
+  const okNotes = ok.filter(g => note(g));
+  if (okNotes.length) { lines.push("", "OK, WITH COMMENTS"); okNotes.forEach(g => lines.push(`${name(g)}: ${note(g)}`)); }
+  const todo = ITEMS.filter(g => !status(g.id));
+  if (todo.length) { lines.push("", "NOT REVIEWED"); todo.forEach(g => lines.push(name(g))); }
+  return lines.join("\n");
+}
+$("copy").onclick = () => {
+  const t = notesText(), btn = $("copy");
+  const done = () => { btn.textContent = "Copied – paste into an email or Hornbill"; setTimeout(() => btn.textContent = "Copy notes", 3000); };
+  const show = () => { $("copytext").value = t; $("copybox").style.display = "flex"; $("copytext").select(); };
+  try { navigator.clipboard.writeText(t).then(done, show); } catch (e) { show(); }
+};
+$("replayall").onclick = () => grid.querySelectorAll(".card").forEach(c => { const g = byId[c.dataset.f]; if (g.anim) replay(c.querySelector("img"), g); });
+$("copyclose").onclick = () => { $("copybox").style.display = "none"; };
+$("clear").onclick = () => { if (confirm("Clear all your OK / Amends marks and notes?")) { marks = {}; save(); render(); groupButtons(); } };
+
+// "Submit review": emails the review to the designer via Web3Forms (only when a key is configured).
+// Approved vs amends comes from the OK / Amends marks; the box only asks for a name.
+const hint = (...parts) => { $("hint").innerHTML = ""; parts.forEach(p => $("hint").append(Array.isArray(p) ? Object.assign(document.createElement("b"), { textContent: p[0] }) : p)); };
+if (SUBMIT && SUBMIT.key) {
+  const box = $("sendbox"), msg = $("sendmsg"), go = $("sendgo"), sum = $("sendsum");
+  const who = SUBMIT.to || "the design team";
+  $("send").hidden = false;
+  hint(`Mark each ${NOUN[0]} OK or Amends (add a note for amends), then click `, ["Submit review"], ".");
+  try { $("sname").value = localStorage.getItem("review-name") || ""; } catch (e) {}
+  const n = s => ITEMS.filter(g => status(g.id) == s).length;
+  let todo = 0;
+  $("send").onclick = () => {
+    const ok = n("ok"), fix = n("fix"); todo = ITEMS.length - ok - fix;
+    msg.textContent = ""; msg.className = ""; go.disabled = false; go.hidden = false; $("sendclose").textContent = "Cancel";
+    $("snamel").hidden = !!todo;
+    if (todo) {
+      sum.textContent = `${todo} ${plural(todo)} ${todo > 1 ? "haven't" : "hasn't"} been reviewed yet. Please mark ${todo > 1 ? "each one" : "it"} OK or Amends first.`;
+      go.textContent = "Back to review";
+    } else {
+      sum.textContent = (fix ? `${ok} approved, ${fix} with amends.` : `All ${ok} approved.`) + ` ${who} will get your ${fix ? "notes" : "approval"} by email.`;
+      go.textContent = "Submit";
+    }
+    box.style.display = "flex"; if (!todo) $("sname").focus();
+  };
+  $("sendclose").onclick = () => { box.style.display = "none"; };
+  go.onclick = async () => {
+    if (todo) { box.style.display = "none"; $("show").value = "todo"; group = ""; groupButtons(); render(); return; }
+    const nm = $("sname").value.trim(), fix = n("fix");
+    if (!nm) { msg.className = "err"; msg.textContent = "Please add your name."; $("sname").focus(); return; }
+    try { localStorage.setItem("review-name", nm); } catch (e) {}
+    go.disabled = true; msg.className = ""; msg.textContent = "Sending…";
+    const body = { access_key: SUBMIT.key, subject: `${fix ? "AMENDS" : "APPROVED"}: SR01960734 Spring/Summer 2028 Open Day Meta from ${nm}`, from_name: "SR01960734 Spring/Summer 2028 Open Day Meta review",
+      name: nm, message: notesText() + "\n\nReview page: " + location.href };
+    try {
+      const r = await fetch("https://api.web3forms.com/submit", { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify(body) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || j.success === false) throw new Error(j.message || r.status);
+      msg.className = "ok"; msg.textContent = `Sent – thank you. ${who} has your review.`; go.hidden = true; $("sendclose").textContent = "Close";
+    } catch (e) {
+      go.disabled = false; msg.className = "err";
+      msg.textContent = "Sorry, that didn't send. Please try again, or use Copy notes and email them instead.";
+    }
+  };
+} else {
+  $("copy").classList.add("go");
+  hint(`Once you've marked each ${NOUN[0]} OK or Amends, click `, ["Copy notes"], " and paste them into an email or your Hornbill reply.");
+}
+document.addEventListener("keydown", e => { if (e.key == "Escape") ["lb", "copybox", "sendbox"].forEach(id => $(id).style.display = "none"); });
+groupButtons(); render();
+</script></body></html>
